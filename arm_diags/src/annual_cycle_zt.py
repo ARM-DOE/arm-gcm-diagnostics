@@ -23,6 +23,7 @@ import csv
 import matplotlib.pyplot as plt
 from .varid_dict import varid_longname
 import xarray as xr
+from .input_reader import find_input_files, open_input_dataset
 
 #=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 def annual_cycle_zt_data(parameter):
@@ -61,11 +62,11 @@ def annual_cycle_zt_data(parameter):
         
         # Construct file pattern based on naming convention
         if not arm_name:
-            test_file = glob.glob(os.path.join(test_path, f'*{test_model}*diurnal*{sites[0]}.nc'))
+            test_file = find_input_files(parameter, 'testmodel',os.path.join(test_path, f'*{test_model}*diurnal*{sites[0]}.nc'))
         else:
             test_model_clean = ''.join(e for e in test_model if e.isalnum()).lower()
             print(f"{test_path}, {test_model_clean}, {sites[0][:3]}{test_model_clean}diurnalclim{sites[0][3:5].upper()}")
-            test_file = glob.glob(os.path.join(test_path, f"{sites[0][:3]}{test_model_clean}diurnalclim{sites[0][3:5].upper()}*.nc"))
+            test_file = find_input_files(parameter, 'testmodel',os.path.join(test_path, f"{sites[0][:3]}{test_model_clean}diurnalclim{sites[0][3:5].upper()}*.nc"))
 
         if len(test_file) == 0:
             print(f'No climatology data for test model were found: {sites[0]}')
@@ -74,7 +75,7 @@ def annual_cycle_zt_data(parameter):
             test_findex = 1
             
             # Open dataset with xarray, prevent time decoding issues
-            test_ds = xr.open_dataset(test_file[0], decode_times=False)
+            test_ds = open_input_dataset(parameter, test_file[0], 'cloud_climatology', decode_times=False)
             print(f'Processing climatology data for test_model: {test_model}')
             
             # Process each variable
@@ -117,9 +118,9 @@ def annual_cycle_zt_data(parameter):
         # Calculate for observational data
         # Construct file pattern based on naming convention
         if not arm_name:
-            obs_file = glob.glob(os.path.join(obs_path, f'*ARMdiag_*_diurnal_climo_{sites[0]}*.nc'))
+            obs_file = find_input_files(parameter, 'observation',os.path.join(obs_path, f'*ARMdiag_*_diurnal_climo_{sites[0]}*.nc'))
         else:
-            obs_file = glob.glob(os.path.join(obs_path, f"{sites[0][:3]}armdiagsmondiurnalclim{sites[0][3:5].upper()}*c1.nc"))
+            obs_file = find_input_files(parameter, 'observation',os.path.join(obs_path, f"{sites[0][:3]}armdiagsmondiurnalclim{sites[0][3:5].upper()}*c1.nc"))
 
         print(f'ARM data: {sites[0]}')
         
@@ -127,7 +128,7 @@ def annual_cycle_zt_data(parameter):
             print(f"No observational data found for {sites[0]}")
         else:
             # Open dataset with xarray, prevent time decoding issues
-            obs_ds = xr.open_dataset(obs_file[0], decode_times=False)
+            obs_ds = open_input_dataset(parameter, obs_file[0], 'cloud_climatology', decode_times=False)
             
             # Process each variable
             for j, variable in enumerate(variables): 

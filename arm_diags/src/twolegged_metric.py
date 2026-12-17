@@ -14,6 +14,7 @@ import pdb
 import glob
 import numpy as np
 import xarray as xr
+from .input_reader import find_input_files, open_input_dataset
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from .varid_dict import varid_longname
@@ -123,12 +124,12 @@ def twolegged_metric_plot(parameter):
     # Calculate for observational data
     #==========================================================================
     print('ARM data', sites[0])
-    obs_file = glob.glob(os.path.join(obs_path, sites[0][:3]+'armdiagsLAcoupling' + sites[0][3:5].upper()+'*c1.nc'))  # read in data
+    obs_file = find_input_files(parameter, 'observation',os.path.join(obs_path, sites[0][:3]+'armdiagsLAcoupling' + sites[0][3:5].upper()+'*c1.nc'))  # read in data
     print('Processing obs_file', obs_file)
     
     try:
         # Open dataset with xarray and decode_times=False to prevent time parsing issues
-        ds_obs = xr.open_dataset(obs_file[0], decode_times=False)
+        ds_obs = open_input_dataset(parameter, obs_file[0], 'land_coupling', decode_times=False)
         
         # Extract variables
         sh0 = ds_obs['SH'].values
@@ -145,12 +146,12 @@ def twolegged_metric_plot(parameter):
     #==========================================================================
     # Calculate for model data
     #==========================================================================
-    test_file = glob.glob(os.path.join(test_path, sites[0][:3]+'testmodel3hrLAcoupling' + sites[0][3:5].upper()+'*c1.nc'))  # read in data
+    test_file = find_input_files(parameter, 'testmodel',os.path.join(test_path, sites[0][:3]+'testmodel3hrLAcoupling' + sites[0][3:5].upper()+'*c1.nc'))  # read in data
     print('Processing test_file', test_file)
     
     try:
         # Open dataset with xarray and decode_times=False to prevent time parsing issues
-        ds_test = xr.open_dataset(test_file[0], decode_times=False)
+        ds_test = open_input_dataset(parameter, test_file[0], 'three_hourly_land', decode_times=False)
         
         # Extract variables
         sh1 = ds_test['SH'].values

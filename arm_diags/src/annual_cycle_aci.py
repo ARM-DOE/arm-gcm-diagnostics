@@ -23,6 +23,7 @@ from matplotlib.ticker import (MultipleLocator, AutoMinorLocator)
 from .varid_dict import varid_longname
 from .taylor_diagram import TaylorDiagram
 import xarray as xr
+from .input_reader import find_input_files, open_input_dataset
 
 #=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 def convert_units(da):
@@ -112,17 +113,17 @@ def annual_cycle_aci_data(parameter):
     
     # Construct file pattern based on naming convention
     if not arm_name:
-        test_file = glob.glob(os.path.join(test_path, f'*{test_model}*mo*{sites[0]}.nc'))
+        test_file = find_input_files(parameter, 'testmodel',os.path.join(test_path, f'*{test_model}*mo*{sites[0]}.nc'))
     else:
         test_model_clean = ''.join(e for e in test_model if e.isalnum()).lower()
-        test_file = glob.glob(os.path.join(test_path, f"{sites[0][:3]}{test_model_clean}mon{sites[0][3:5].upper()}*.nc"))
+        test_file = find_input_files(parameter, 'testmodel',os.path.join(test_path, f"{sites[0][:3]}{test_model_clean}mon{sites[0][3:5].upper()}*.nc"))
     
     print(f'test_file: {test_file}')
     
     try:
         if len(test_file) > 0:
             # Open dataset with xarray
-            test_ds = xr.open_dataset(test_file[0])
+            test_ds = open_input_dataset(parameter, test_file[0], 'monthly')
             print(f'test_model: {test_model}')
             
             # Process each variable
@@ -151,7 +152,7 @@ def annual_cycle_aci_data(parameter):
     print(f'ARM data: {sites[0]}')
     
     # Construct file pattern based on naming convention
-    obs_file = glob.glob(os.path.join(obs_path, f"{sites[0][:3]}armdiagsaciclim{sites[0][3:5].upper()}*c1.nc"))
+    obs_file = find_input_files(parameter, 'observation',os.path.join(obs_path, f"{sites[0][:3]}armdiagsaciclim{sites[0][3:5].upper()}*c1.nc"))
     print(f'obs_file: {obs_file}')
     
     if len(obs_file) == 0:
@@ -159,7 +160,7 @@ def annual_cycle_aci_data(parameter):
     else:
         # ACI observation files have a special format with mean and std columns
         # We'll use xarray to open it but note the special handling needed
-        obs_ds = xr.open_dataset(obs_file[0])
+        obs_ds = open_input_dataset(parameter, obs_file[0], 'aerosol_climatology')
         
         # Process each variable
         for j, variable in enumerate(variables): 

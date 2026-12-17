@@ -9,6 +9,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.stats import linregress
 import xarray as xr
+from .input_reader import resolve_input_file, open_input_dataset
 
 def derivative_with_missing(t, d):
     """Compute derivative of d(t), skipping NaNs."""
@@ -328,10 +329,14 @@ def diurnal_amplitude_plot(parameter):
         obs_path, f"{site[:3]}armdiagsLAcouplingC1_add_more_vars.c1.nc"
     )
 
+    datafile_mod = resolve_input_file(parameter, 'testmodel', datafile_mod, site=site)
+    datafile_obs = resolve_input_file(parameter, 'observation', datafile_obs, site=site)
+
     print(f"Model file: {datafile_mod}")
     print(f"Obs file:   {datafile_obs}")
 
-    with xr.open_dataset(datafile_mod) as fin_mod, xr.open_dataset(datafile_obs) as fin_obs:
+    with open_input_dataset(parameter, datafile_mod, 'hourly_land') as fin_mod, \
+            open_input_dataset(parameter, datafile_obs, 'diurnal_amplitude') as fin_obs:
         data_obs = read_and_derive(fin_obs)
         data_mod = read_and_derive(fin_mod)
     scatter_vars = [

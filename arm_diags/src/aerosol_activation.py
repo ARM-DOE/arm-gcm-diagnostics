@@ -13,6 +13,7 @@ import pdb
 import glob
 import numpy as np
 import xarray as xr
+from .input_reader import find_input_files, open_input_dataset, input_sampling_label
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from .varid_dict import varid_longname
@@ -38,12 +39,12 @@ def aerosol_activation_density_plot(parameter):
     #==========================================================================
     # Calculate for observational data
     print('ARM data',sites[0])
-    obs_file = glob.glob(os.path.join(obs_path,sites[0][:3]+'armdiagsaciactivate' + sites[0][3:5].upper()+'*c1.nc')) #read in data
+    obs_file = find_input_files(parameter, 'observation',os.path.join(obs_path,sites[0][:3]+'armdiagsaciactivate' + sites[0][3:5].upper()+'*c1.nc')) #read in data
     print('obs_file',obs_file)
     
     try:
         # Use xarray to open the dataset with decode_times=False to prevent time parsing issues
-        ds = xr.open_dataset(obs_file[0], decode_times=False)
+        ds = open_input_dataset(parameter, obs_file[0], 'aerosol_activation', decode_times=False)
         
         # Bulk Activation
         cpc_bulk = ds['cpc_bulk'].values
@@ -195,7 +196,7 @@ def aerosol_activation_density_plot(parameter):
     
     test_model = ''.join(e for e in test_model if e.isalnum()).lower()
     print(test_path,test_model,sites[0][:3]+test_model+'*hr' + sites[0][3:5].upper())
-    test_file = glob.glob(os.path.join(test_path,sites[0][:3]+test_model+'*hr' + sites[0][3:5].upper()+'*.nc' ))
+    test_file = find_input_files(parameter, 'testmodel',os.path.join(test_path,sites[0][:3]+test_model+'*hr' + sites[0][3:5].upper()+'*.nc' ))
 
     if len(test_file) == 0:
        print('No hour data for test model were found: '+sites[0])
@@ -205,12 +206,12 @@ def aerosol_activation_density_plot(parameter):
         test_findex = 1 
 
         #initialize the indicator for temporal res of testmodel
-        test_tres = test_file[0].split(test_model)[-1][:3] #e.g., '3hr', '1hr'
+        test_tres = input_sampling_label(parameter, test_file[0], test_model, 'three_hourly') #e.g., '3hr', '1hr'
         print('test_file',test_file[0])
         
         try:
             # Use xarray to open the dataset with decode_times=False
-            ds = xr.open_dataset(test_file[0], decode_times=False)
+            ds = open_input_dataset(parameter, test_file[0], 'three_hourly', decode_times=False)
             
             # Initialize variables
             test_cpc_exist = 0

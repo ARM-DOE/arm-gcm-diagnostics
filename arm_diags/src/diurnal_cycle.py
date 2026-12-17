@@ -12,6 +12,7 @@ import os
 import glob
 import numpy as np
 import xarray as xr
+from .input_reader import find_input_files, open_input_dataset, input_sampling_label
 import matplotlib.pyplot as plt
 from matplotlib.pyplot import grid
 from .varid_dict import varid_longname
@@ -161,11 +162,11 @@ def diurnal_cycle_data(parameter):
     test_findex = 0  # preset of test model indicator
     
     if not arm_name:
-        test_file = glob.glob(os.path.join(test_path, f"*{test_model}*hr*.nc"))  # read in hourly test data
+        test_file = find_input_files(parameter, 'testmodel',os.path.join(test_path, f"*{test_model}*hr*.nc"))  # read in hourly test data
     else:
         test_model = ''.join(e for e in test_model if e.isalnum()).lower()
         print(test_path, test_model, f"{sites[0][:3]}{test_model}*hr{sites[0][3:5].upper()}")
-        test_file = glob.glob(os.path.join(test_path, f"{sites[0][:3]}{test_model}*hr{sites[0][3:5].upper()}*.nc"))
+        test_file = find_input_files(parameter, 'testmodel',os.path.join(test_path, f"{sites[0][:3]}{test_model}*hr{sites[0][3:5].upper()}*.nc"))
 
     if len(test_file) == 0:
         print(f'No diurnal data for test model were found: {sites[0]}')
@@ -174,10 +175,10 @@ def diurnal_cycle_data(parameter):
         test_findex = 1
         
         # Initialize the indicator for temporal res of testmodel
-        test_tres = test_file[0].split(test_model)[-1][:3]  # e.g., '3hr', '1hr'
+        test_tres = input_sampling_label(parameter, test_file[0], test_model, 'three_hourly')  # e.g., '3hr', '1hr'
         
         # Open dataset with xarray
-        test_ds = xr.open_dataset(test_file[0])
+        test_ds = open_input_dataset(parameter, test_file[0], 'three_hourly')
         test_tidlen = 24 if test_tres == '1hr' else 8
         
         test_var_season = np.empty([len(variables), test_tidlen, len(seasons)]) * np.nan
@@ -201,9 +202,9 @@ def diurnal_cycle_data(parameter):
     obs_var_season = np.empty([len(variables), 24, len(seasons)]) * np.nan
     
     if not arm_name:
-        obs_file = glob.glob(os.path.join(obs_path, '*ARMdiag_domain_diurnal*.nc'))  # read in diurnal test data
+        obs_file = find_input_files(parameter, 'observation',os.path.join(obs_path, '*ARMdiag_domain_diurnal*.nc'))  # read in diurnal test data
     else:
-        obs_file = glob.glob(os.path.join(obs_path, f"{sites[0][:3]}armdiagsmondiurnal{sites[0][3:5].upper()}.c1.nc"))
+        obs_file = find_input_files(parameter, 'observation',os.path.join(obs_path, f"{sites[0][:3]}armdiagsmondiurnal{sites[0][3:5].upper()}.c1.nc"))
     
     print('ARM data')
     
@@ -211,7 +212,7 @@ def diurnal_cycle_data(parameter):
         print(f"No observational data found for {sites[0]}")
     else:
         # Open dataset with xarray
-        obs_ds = xr.open_dataset(obs_file[0])
+        obs_ds = open_input_dataset(parameter, obs_file[0], 'monthly_diurnal')
         
         for j, variable in enumerate(variables):
             try:

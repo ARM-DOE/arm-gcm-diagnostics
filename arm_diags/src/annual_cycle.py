@@ -14,6 +14,7 @@ import numpy as np
 import xarray as xr
 import matplotlib.pyplot as plt
 from .varid_dict import varid_longname
+from .input_reader import find_input_files, open_input_dataset
 from .taylor_diagram import TaylorDiagram
 
 #=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -77,11 +78,11 @@ def annual_cycle_data(parameter):
     # Calculate for test model
     test_var_season = np.empty([len(variables), len(seasons)]) * np.nan
     if not arm_name:
-        test_file = glob.glob(os.path.join(test_path, '*'+test_model+'*mo*' + sites[0]+'.nc'))
+        test_file = find_input_files(parameter, 'testmodel', os.path.join(test_path, '*'+test_model+'*mo*' + sites[0]+'.nc'))
     else:
         test_model = ''.join(e for e in test_model if e.isalnum()).lower()
         print(test_path, test_model, sites[0][:3]+test_model+'mon' + sites[0][3:5].upper())
-        test_file = glob.glob(os.path.join(test_path, sites[0][:3]+test_model+'mon' + sites[0][3:5].upper()+'*.nc'))
+        test_file = find_input_files(parameter, 'testmodel', os.path.join(test_path, sites[0][:3]+test_model+'mon' + sites[0][3:5].upper()+'*.nc'))
 
     print('test_file', test_file)
         
@@ -89,7 +90,7 @@ def annual_cycle_data(parameter):
        raise RuntimeError('No monthly data for test model were found.')
 
     # Open dataset with xarray
-    test_ds = xr.open_dataset(test_file[0])
+    test_ds = open_input_dataset(parameter, test_file[0], 'monthly')
     print('test_model', test_model)
 
     for j, variable in enumerate(variables): 
@@ -107,9 +108,9 @@ def annual_cycle_data(parameter):
     print('ARM data', sites[0])
     # Read in the monthly data for target site, format unified
     if not arm_name:
-        obs_file = glob.glob(os.path.join(obs_path, '*ARMdiag*monthly_climo*'+ sites[0]+'.nc'))
+        obs_file = find_input_files(parameter, 'observation', os.path.join(obs_path, '*ARMdiag*monthly_climo*'+ sites[0]+'.nc'))
     else:
-        obs_file = glob.glob(os.path.join(obs_path, sites[0][:3]+'armdiagsmon' + sites[0][3:5].upper()+'*c1.nc'))
+        obs_file = find_input_files(parameter, 'observation', os.path.join(obs_path, sites[0][:3]+'armdiagsmon' + sites[0][3:5].upper()+'*c1.nc'))
     
     print('obs_file', obs_file)
     
@@ -117,7 +118,7 @@ def annual_cycle_data(parameter):
         print(f"No observational data found for {sites[0]}")
     else:
         # Open dataset with xarray
-        obs_ds = xr.open_dataset(obs_file[0])
+        obs_ds = open_input_dataset(parameter, obs_file[0], 'monthly')
         
         for j, variable in enumerate(variables): 
             try:

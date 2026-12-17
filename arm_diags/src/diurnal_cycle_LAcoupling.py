@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import calendar
 import math
 import xarray as xr
+from .input_reader import find_input_files, open_input_dataset
 
 
 def get_diurnal_cycle_seasons_xr(var, seasons, years, nhour=None):
@@ -92,16 +93,16 @@ def diurnal_cycle_LAcoupling_plot(parameter):
     fig_dir = os.path.join(output_path, "figures", sites[0])
     os.makedirs(fig_dir, exist_ok=True)
 
-    test_file = glob.glob(
+    test_file = find_input_files(parameter, 'testmodel',
         os.path.join(test_path, f"{sites[0][:3]}testmodel3hrLAcoupling{sites[0][3:5].upper()}*.nc")
     )
     print("Processing test_file: ", test_file)
     if not test_file:
         print(f"No test files found for {sites[0]}")
         return
-    test_ds = xr.open_dataset(test_file[0], decode_times=False)
+    test_ds = open_input_dataset(parameter, test_file[0], 'three_hourly_land', decode_times=False)
 
-    obs_file = glob.glob(
+    obs_file = find_input_files(parameter, 'observation',
         os.path.join(obs_path, f"{sites[0][:3]}armdiagsLAcoupling{sites[0][3:5].upper()}*c1.nc")
     )
     print("Processing obs_file", obs_file)
@@ -109,7 +110,7 @@ def diurnal_cycle_LAcoupling_plot(parameter):
         print(f"No observation files found for {sites[0]}")
         test_ds.close()
         return
-    obs_ds = xr.open_dataset(obs_file[0], decode_times=False)
+    obs_ds = open_input_dataset(parameter, obs_file[0], 'land_coupling', decode_times=False)
 
     print("OBS vars:", list(obs_ds.data_vars))
     print("TEST vars:", list(test_ds.data_vars))
